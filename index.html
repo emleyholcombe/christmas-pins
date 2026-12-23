@@ -27,6 +27,15 @@
   .banner .step { font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
   .banner h2 { font-family: Georgia, serif; font-size: 1.5rem; margin: 2px 0 0; }
   .banner .hint { margin: 2px 0 0; font-size: .95rem; opacity: .95; }
+  section.s3 { background: #f7efd9; margin-top: 56px; padding-bottom: 14px; }
+  section.s3 .banner { background: var(--gold); }
+  .owned-card .track img { object-fit: contain; background: #fbf8f1; padding: 16%; }
+  .owned-list { margin: 0; color: var(--muted); font-size: .88rem; }
+  .owned { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .owned figure { margin: 0; background: #fff; border-radius: 14px; overflow: hidden; border: 2px solid var(--line); }
+  .owned img { width: 100%; aspect-ratio: 1 / 1; object-fit: contain; display: block; background: #fbf8f1; padding: 14px; box-sizing: border-box; }
+  .owned figcaption { padding: 8px 10px; font-size: .9rem; font-weight: 600; text-align: center; }
+  .owned-note { margin: 14px 4px 0; color: #5d4a1c; font-size: .92rem; text-align: center; }
   .divider { text-align: center; margin: 44px 0 -30px; color: var(--gold); font-size: 1.1rem; letter-spacing: .5em; }
 
   .card { background: var(--card); border: 2px solid var(--line); border-radius: 16px;
@@ -87,7 +96,7 @@ const IMG = id => `https://i.etsystatic.com/${id}`.replace('il_fullxfull', 'il_7
 
 const SECTIONS = [
   {
-    key: 's1', step: 'Part 1 of 2', title: 'Section 1', hint: 'Choose 1 of these 4 pins',
+    key: 's1', step: 'Part 1 of 3', title: 'Section 1', hint: 'Choose 1 of these 4 pins',
     pins: [
       {
         id: 'p1', short: '3D Master Sword',
@@ -177,7 +186,7 @@ There's no such thing as a perfect pin: due to the manufacturing process, every 
     ],
   },
   {
-    key: 's2', step: 'Part 2 of 2', title: 'Section 2', hint: 'Choose 1 of these 2 pins',
+    key: 's2', step: 'Part 2 of 3', title: 'Section 2', hint: 'Choose 1 of these 2 pins',
     pins: [
       {
         id: 'p5', short: 'Blupee',
@@ -224,6 +233,14 @@ Perfect for backpacks, jackets, lanyards and pin boards!`,
   },
 ];
 
+const OWNED = [
+  { name: 'Yellow Leaf Korok', img: 'korok-a.png' },
+  { name: 'Maple Leaf Korok',  img: 'korok-b.png' },
+  { name: 'Red Leaf Korok',    img: 'korok-c.png' },
+  { name: 'Round Leaf Korok',  img: 'korok-e.png' },
+  { name: 'Korok Leaf Mask',   img: 'korok-f.png' },
+];
+
 const STORE = 'pinPicker.v1';
 const picks = JSON.parse(localStorage.getItem(STORE) || '{}');
 const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -254,7 +271,28 @@ app.innerHTML = SECTIONS.map(sec => `
           <button class="choose">Choose this one</button>
         </div>
       </article>`).join('')}
-  </section>`).join('');
+  </section>`).join('') + `
+  <div class="divider">✦ ✦ ✦</div>
+  <section class="s3">
+    <div class="banner">
+      <div class="step">Part 3 of 3</div>
+      <h2>Section 3</h2>
+      <p class="hint">Already purchased and on their way to you! No choosing needed</p>
+    </div>
+    <article class="card owned-card">
+      <div class="gallery" data-names="${esc(OWNED.map(o => o.name).join('|'))}">
+        <div class="track">${OWNED.map(o => `<img src="img/${o.img}" alt="${esc(o.name)}" loading="lazy">`).join('')}</div>
+        <button class="nav prev" aria-label="Previous photo">‹</button>
+        <button class="nav next" aria-label="Next photo">›</button>
+        <span class="count">1 / ${OWNED.length}</span>
+      </div>
+      <div class="body">
+        <h3 class="owned-name">${esc(OWNED[0].name)}</h3>
+        <ul class="facts"><li>Enamel</li><li>1–1.25 in each</li><li>5 pins</li></ul>
+        <p class="owned-list">${OWNED.map(o => esc(o.name)).join(' · ')}</p>
+      </div>
+    </article>
+  </section>`;
 
 document.querySelectorAll('.gallery').forEach(g => {
   const track = g.querySelector('.track'), count = g.querySelector('.count');
@@ -263,13 +301,18 @@ document.querySelectorAll('.gallery').forEach(g => {
   const go = d => track.scrollTo({ left: (Math.min(n - 1, Math.max(0, idx() + d))) * track.clientWidth, behavior: 'smooth' });
   g.querySelector('.prev').onclick = () => go(-1);
   g.querySelector('.next').onclick = () => go(1);
-  track.addEventListener('scroll', () => { count.textContent = `${idx() + 1} / ${n}`; }, { passive: true });
+  const names = g.dataset.names && g.dataset.names.split('|');
+  const nameEl = g.closest('.card').querySelector('.owned-name');
+  track.addEventListener('scroll', () => {
+    count.textContent = `${idx() + 1} / ${n}`;
+    if (names && nameEl) nameEl.textContent = names[idx()];
+  }, { passive: true });
 });
 
 const byId = Object.fromEntries(SECTIONS.flatMap(s => s.pins.map(p => [p.id, p])));
 
 function render() {
-  document.querySelectorAll('.card').forEach(c => {
+  document.querySelectorAll('.card[data-sec]').forEach(c => {
     const on = picks[c.dataset.sec] === c.dataset.pin;
     c.classList.toggle('chosen', on);
     c.querySelector('.choose').textContent = on ? '✓ Chosen (tap to undo)' : 'Choose this one';
