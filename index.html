@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Merry Christmas!</title>
+<style>
+  :root {
+    --bg: #f6f3ec; --card: #ffffff; --ink: #1f2a24; --muted: #5d6b63;
+    --green: #1f5e43; --green-soft: #e3efe8; --gold: #b8892b; --red: #a8322d;
+    --line: #e2ddd1;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  header { text-align: center; padding: 40px 20px 8px; }
+  header h1 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 2rem; color: var(--red); }
+  header p { margin: 8px 0 0; color: var(--muted); font-size: 1.05rem; }
+  main { max-width: 720px; margin: 0 auto; padding: 0 16px 140px; }
+  section { margin-top: 28px; border-radius: 20px; padding: 0 12px 4px; }
+  section.s1 { background: #e6efe9; }
+  section.s2 { background: #f6e4e1; margin-top: 56px; }
+  .banner { margin: 0 -12px 18px; padding: 16px 18px; border-radius: 20px 20px 0 0; color: #fff; }
+  section.s1 .banner { background: var(--green); }
+  section.s2 .banner { background: var(--red); }
+  .banner .step { font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+  .banner h2 { font-family: Georgia, serif; font-size: 1.5rem; margin: 2px 0 0; }
+  .banner .hint { margin: 2px 0 0; font-size: .95rem; opacity: .95; }
+  .divider { text-align: center; margin: 44px 0 -30px; color: var(--gold); font-size: 1.1rem; letter-spacing: .5em; }
+
+  .card { background: var(--card); border: 2px solid var(--line); border-radius: 16px;
+    overflow: hidden; margin-bottom: 22px; transition: border-color .15s, box-shadow .15s; }
+  .card.chosen { border-color: var(--green); box-shadow: 0 0 0 4px var(--green-soft); }
+
+  .gallery { position: relative; background: #eee; }
+  .track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .track::-webkit-scrollbar { display: none; }
+  .track img { flex: 0 0 100%; width: 100%; aspect-ratio: 1 / 1; object-fit: cover;
+    scroll-snap-align: center; display: block; background: #e9e6df; }
+  .nav { position: absolute; top: 50%; transform: translateY(-50%); width: 38px; height: 38px;
+    border-radius: 50%; border: none; background: rgba(255,255,255,.88); font-size: 20px;
+    cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,.2); color: var(--ink); }
+  .nav.prev { left: 10px; } .nav.next { right: 10px; }
+  .count { position: absolute; bottom: 10px; right: 10px; background: rgba(0,0,0,.6); color: #fff;
+    font-size: .8rem; padding: 2px 9px; border-radius: 999px; }
+  .badge { position: absolute; top: 10px; left: 10px; background: var(--green); color: #fff;
+    font-weight: 600; font-size: .85rem; padding: 4px 12px; border-radius: 999px; display: none; }
+  .card.chosen .badge { display: block; }
+
+  .body { padding: 16px 18px 18px; }
+  .body h3 { margin: 0 0 10px; font-size: 1.15rem; line-height: 1.3; }
+  .facts { margin: 0 0 12px; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+  .facts li { background: var(--green-soft); color: var(--green); font-size: .82rem; padding: 3px 10px; border-radius: 999px; }
+  details { border-top: 1px solid var(--line); padding-top: 10px; margin-bottom: 14px; }
+  summary { cursor: pointer; color: var(--green); font-weight: 600; }
+  .desc { white-space: pre-line; color: #34413a; font-size: .95rem; margin-top: 8px; }
+  .choose { width: 100%; padding: 13px; font-size: 1rem; font-weight: 600; border-radius: 12px;
+    border: 2px solid var(--green); background: #fff; color: var(--green); cursor: pointer; }
+  .card.chosen .choose { background: var(--green); color: #fff; }
+
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid var(--line);
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); box-shadow: 0 -4px 16px rgba(0,0,0,.06); }
+  .bar-inner { max-width: 720px; margin: 0 auto; display: flex; gap: 12px; align-items: center; }
+  .picks { flex: 1; font-size: .9rem; color: var(--muted); line-height: 1.35; }
+  .picks b { color: var(--ink); }
+  .send { padding: 12px 16px; border-radius: 12px; border: none; background: var(--red); color: #fff;
+    font-weight: 600; font-size: .95rem; text-decoration: none; white-space: nowrap; }
+  .send[aria-disabled="true"] { background: #cfc9bd; pointer-events: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Merry Christmas!</h1>
+  <p>Pick your favorite from each section</p>
+</header>
+<main id="app"></main>
+<div class="bar">
+  <div class="bar-inner">
+    <div class="picks" id="picks"></div>
+    <a class="send" id="send" aria-disabled="true" href="#">Text my picks</a>
+  </div>
+</div>
+
+<script>
+const IMG = id => `https://i.etsystatic.com/${id}`.replace('il_fullxfull', 'il_794xN');
+
+const SECTIONS = [
+  {
+    key: 's1', step: 'Part 1 of 2', title: 'Section 1', hint: 'Choose 1 of these 4 pins',
+    pins: [
+      {
+        id: 'p1', short: '3D Master Sword',
+        title: 'The Legend of Zelda: 3D Master Sword Pin | Limited Item',
+        facts: ['0.56" × 2.36"', 'Zinc alloy, UV print', 'Silver chrome finish', '2 grey rubber clutches'],
+        desc: `3D Master Sword enamel pin
+
+Pin details:
+- Dimensions: 0.56 in wide and 2.36 in tall
+- Finish: silver chrome plated metal with UV printed color
+- Backing: two grey rubber clutches
+
+Important note on finish:
+The large, reflective chrome-plated area on this pin is particularly susceptible to light surface imperfections. Due to the nature of the electroplating process and the expansive, flat metallic surface, it is highly likely that you will observe minor, superficial hairline scratches or light scuffing upon close inspection. These are often inherent to the manufacturing of highly polished, mirrored metal items and are generally only visible in certain lighting and angles.`,
+        imgs: [
+          '36507235/r/il/eace97/7515635600/il_fullxfull.7515635600_q988.jpg',
+          '36507235/r/il/6ed867/7562049891/il_fullxfull.7562049891_wfup.jpg',
+          '36507235/r/il/f2ec7b/7514113438/il_fullxfull.7514113438_sjl5.jpg',
+          '36507235/r/il/4cf030/7514113522/il_fullxfull.7514113522_4v37.jpg',
+          '36507235/r/il/8e17a5/7514113518/il_fullxfull.7514113518_s1pl.jpg',
+          '36507235/r/il/8a3bd9/7562049893/il_fullxfull.7562049893_4ter.jpg',
+          '36507235/r/il/67c1ac/7562049939/il_fullxfull.7562049939_nd0q.jpg',
+          '36507235/r/il/b68568/7514113454/il_fullxfull.7514113454_j0e2.jpg',
+        ],
+      },
+      {
+        id: 'p2', short: '8-Bit Pixel Sword',
+        title: '8-Bit Pixel Hero\'s Sword Enamel Pin | 2"',
+        facts: ['2"', 'Hard enamel', 'Black nickel plating', 'Rubber clutch'],
+        desc: `Size: 2"
+Material: Hard enamel with black nickel plating
+Backing: single-posted with rubber clutches
+Designed by Cryptid Pixels
+
+Pin grading:
+Each pin is individually inspected and graded due to the handmade production process. Standard-grade pins are high quality, with at most minor imperfections such as light scuffs or small bubbles and pinpricks.
+
+Color & display:
+Colors may vary slightly due to screen settings, lighting conditions and the enamel production process.`,
+        imgs: [
+          '38927225/r/il/826aa5/7066993996/il_fullxfull.7066993996_s6c9.jpg',
+          '38927225/r/il/50ffd0/6775378694/il_fullxfull.6775378694_o128.jpg',
+          '38927225/r/il/54c4ef/6823678315/il_fullxfull.6823678315_jklc.jpg',
+          '38927225/r/il/1b13f8/6775378698/il_fullxfull.6775378698_nxq7.jpg',
+        ],
+      },
+      {
+        id: 'p3', short: 'Master Sword – Black',
+        title: 'Master Sword – Black 2.5" Hard Enamel Pin',
+        facts: ['2.5" tall', 'Hard enamel', 'Gold plating', '2 black rubber clutches'],
+        desc: `The Master Sword. The Sword That Seals The Darkness. Do you have enough heart to wear the Hero's Blade from the Zelda video game franchise?
+
+Details:
+- 2.5" (two and a half inches) tall
+- Hard enamel
+- Gold plating
+- Two black rubber clutches
+
+There's no such thing as a perfect pin: due to the manufacturing process, every pin is unique and may have minor imperfections not easily visible at a distance, like small scratches or marks in the enamel. Every pin is inspected individually. Designed by J-Bone Creations.`,
+        imgs: [
+          '21900850/r/il/26684d/8976213422/il_fullxfull.8976213422_9ptr.jpg',
+          '21900850/r/il/bd70d4/8976213400/il_fullxfull.8976213400_e0s3.jpg',
+          '21900850/r/il/a96352/9024018295/il_fullxfull.9024018295_39xt.jpg',
+          '21900850/r/il/b8d996/9024018337/il_fullxfull.9024018337_b0t5.jpg',
+        ],
+      },
+      {
+        id: 'p4', short: 'Master Sword – White',
+        title: 'Master Sword – White 2.5" Hard Enamel Pin',
+        facts: ['2.5" tall', 'Hard enamel', 'Gold plating', '2 white rubber clutches'],
+        desc: `The Master Sword. The Sword That Seals The Darkness. Do you have enough heart to wear the Hero's Blade from the Zelda video game franchise?
+
+Details:
+- 2.5" (two and a half inches) tall
+- Hard enamel
+- Gold plating
+- Two white rubber clutches
+
+There's no such thing as a perfect pin: due to the manufacturing process, every pin is unique and may have minor imperfections not easily visible at a distance, like small scratches or marks in the enamel. Every pin is inspected individually. Designed by J-Bone Creations.`,
+        imgs: [
+          '21900850/r/il/d5a4b0/8976234334/il_fullxfull.8976234334_as75.jpg',
+          '21900850/r/il/93a9eb/9024038627/il_fullxfull.9024038627_10i9.jpg',
+          '21900850/r/il/1ba0f9/9024038639/il_fullxfull.9024038639_dqfv.jpg',
+          '21900850/r/il/df6e60/8976234350/il_fullxfull.8976234350_s1nn.jpg',
+        ],
+      },
+    ],
+  },
+  {
+    key: 's2', step: 'Part 2 of 2', title: 'Section 2', hint: 'Choose 1 of these 2 pins',
+    pins: [
+      {
+        id: 'p5', short: 'Blupee',
+        title: 'Blupee Enamel Pin – Legend of Zelda: Tears of the Kingdom / Breath of the Wild',
+        facts: ['~1.5" tall', 'Metal & enamel'],
+        desc: `Blupee enamel pin!
+
+Video game: The Legend of Zelda – Breath of the Wild, Tears of the Kingdom
+Character: Blupee
+Size: ~1.5" tall
+
+Shoot this mystical creature in-game to receive a pile of rupees and be led to a nearby cave entrance.
+
+Note: the fake plants in the photos aren't included.`,
+        imgs: [
+          '9553310/r/il/563a42/4382996853/il_fullxfull.4382996853_md79.jpg',
+          '9553310/r/il/1c9d8f/4382994187/il_fullxfull.4382994187_ik17.jpg',
+          '9553310/r/il/49329e/4335601012/il_fullxfull.4335601012_ggaq.jpg',
+          '9553310/r/il/99d98d/4335601944/il_fullxfull.4335601944_5wc2.jpg',
+        ],
+      },
+      {
+        id: 'p6', short: 'Heart Container',
+        title: 'Zelda Heart Container Enamel Pin | Breath of the Wild, Tears of the Kingdom',
+        facts: ['1.00" × 0.89"', 'Zinc alloy, enamel', 'Gold-plated', 'Gold butterfly clutch'],
+        desc: `Pin details:
+- Dimensions: 25.4 mm / 1.00 inch wide, 22.62 mm / 0.89 inches tall
+- Material: zinc alloy with gold-plated finish
+- Design: heart container from BotW and TotK
+- Backing: 1 gold butterfly clutch
+
+Perfect for backpacks, jackets, lanyards and pin boards!`,
+        imgs: [
+          '36507235/r/il/c632d2/7447742525/il_fullxfull.7447742525_dasa.jpg',
+          '36507235/r/il/564d41/7299962091/il_fullxfull.7299962091_jn5k.jpg',
+          '36507235/r/il/c9a662/7252010380/il_fullxfull.7252010380_m39n.jpg',
+          '36507235/r/il/1cda30/7299962089/il_fullxfull.7299962089_sple.jpg',
+          '36507235/r/il/260f16/7252010384/il_fullxfull.7252010384_hu4a.jpg',
+          '36507235/r/il/63ee83/7252010382/il_fullxfull.7252010382_8sh2.jpg',
+          '36507235/r/il/c72305/7252821704/il_fullxfull.7252821704_ii0r.jpg',
+        ],
+      },
+    ],
+  },
+];
+
+const STORE = 'pinPicker.v1';
+const picks = JSON.parse(localStorage.getItem(STORE) || '{}');
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const app = document.getElementById('app');
+app.innerHTML = SECTIONS.map(sec => `
+  ${sec.key === 's2' ? '<div class="divider">✦ ✦ ✦</div>' : ''}
+  <section class="${sec.key}">
+    <div class="banner">
+      <div class="step">${sec.step}</div>
+      <h2>${sec.title}</h2>
+      <p class="hint">${sec.hint}</p>
+    </div>
+    ${sec.pins.map(p => `
+      <article class="card" data-sec="${sec.key}" data-pin="${p.id}">
+        <div class="gallery">
+          <div class="track">${p.imgs.map((im, i) =>
+            `<img src="${IMG(im)}" alt="${esc(p.short)} photo ${i + 1}" loading="${i ? 'lazy' : 'eager'}">`).join('')}</div>
+          <button class="nav prev" aria-label="Previous photo">‹</button>
+          <button class="nav next" aria-label="Next photo">›</button>
+          <span class="count">1 / ${p.imgs.length}</span>
+          <span class="badge">✓ Your pick</span>
+        </div>
+        <div class="body">
+          <h3>${esc(p.title)}</h3>
+          <ul class="facts">${p.facts.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
+          <details><summary>Item details</summary><div class="desc">${esc(p.desc)}</div></details>
+          <button class="choose">Choose this one</button>
+        </div>
+      </article>`).join('')}
+  </section>`).join('');
+
+document.querySelectorAll('.gallery').forEach(g => {
+  const track = g.querySelector('.track'), count = g.querySelector('.count');
+  const n = track.children.length;
+  const idx = () => Math.round(track.scrollLeft / track.clientWidth);
+  const go = d => track.scrollTo({ left: (Math.min(n - 1, Math.max(0, idx() + d))) * track.clientWidth, behavior: 'smooth' });
+  g.querySelector('.prev').onclick = () => go(-1);
+  g.querySelector('.next').onclick = () => go(1);
+  track.addEventListener('scroll', () => { count.textContent = `${idx() + 1} / ${n}`; }, { passive: true });
+});
+
+const byId = Object.fromEntries(SECTIONS.flatMap(s => s.pins.map(p => [p.id, p])));
+
+function render() {
+  document.querySelectorAll('.card').forEach(c => {
+    const on = picks[c.dataset.sec] === c.dataset.pin;
+    c.classList.toggle('chosen', on);
+    c.querySelector('.choose').textContent = on ? '✓ Chosen (tap to undo)' : 'Choose this one';
+  });
+  const a = picks.s1 && byId[picks.s1], b = picks.s2 && byId[picks.s2];
+  document.getElementById('picks').innerHTML =
+    `Section 1: <b>${a ? esc(a.short) : '—'}</b><br>Section 2: <b>${b ? esc(b.short) : '—'}</b>`;
+  const send = document.getElementById('send');
+  if (a && b) {
+    const body = `My pin picks: ${a.short} and ${b.short} 🎄`;
+    const sep = /iPhone|iPad|Mac/.test(navigator.userAgent) ? '&' : '?';
+    send.href = `sms:${sep}body=${encodeURIComponent(body)}`;
+    send.setAttribute('aria-disabled', 'false');
+  } else {
+    send.href = '#';
+    send.setAttribute('aria-disabled', 'true');
+  }
+}
+
+document.querySelectorAll('.choose').forEach(btn => btn.onclick = () => {
+  const c = btn.closest('.card');
+  if (picks[c.dataset.sec] === c.dataset.pin) delete picks[c.dataset.sec];  // tap again to unselect
+  else picks[c.dataset.sec] = c.dataset.pin;                               // one pick per section
+  localStorage.setItem(STORE, JSON.stringify(picks));
+  render();
+});
+render();
+</script>
+</body>
+</html>
